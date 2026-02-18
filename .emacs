@@ -136,6 +136,7 @@
  '(ignored-local-variable-values '((buffer-read-only . 1)))
  '(ispell-dictionary nil)
  '(markdown-command "pandoc")
+ '(org-agenda-files nil)
  '(package-selected-packages
    '(all-the-icons-nerd-fonts apache-mode async auctex auto-package-update
 			      boron-theme company copilot copilot-chat
