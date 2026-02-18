@@ -7,106 +7,18 @@
 )
 
 (require 'mu4e)
-;;(require 'org-mu4e)
-
-;; (mu4e-marker-icons-mode 1)
-
-
-;; ;; (require 'consult)
-
-;; ;; consult-mu
-;; (autoload 'consult-mu "~/.emacs.d/consult-mu.el" "consult-mu." t)
-
-;; (use-package consult-mu
-;;   :straight (consult-mu :type git :host github :repo "armindarvish/consult-mu" :branch "main")
-;;   :after (consult mu4e)
-;;   :custom
-;;   ;;maximum number of results shown in minibuffer
-;;   (consult-mu-maxnum 200)
-;;   ;;show preview when pressing any keys
-;;   (consult-mu-preview-key 'any)
-;;   ;;do not mark email as read when previewed
-;;   (consult-mu-mark-previewed-as-read nil)
-;;   ;;do not amrk email as read when selected. This is a good starting point to ensure you would not miss important emails marked as read by mistake especially when trying this package out. Later you can change this to t.
-;;   (consult-mu-mark-viewed-as-read nil)
-;;   ;; open the message in mu4e-view-buffer when selected.
-;;   (consult-mu-action #'consult-mu--view-action)
-;;   )
-
-
 
 (global-set-key [f9] 'mu4e)
 
 (add-to-list 'load-path "~/VersionControl/GitHub/mu4e-overview/mu4e-overview.el")
 
-;; New release v1.12.9
-;; "transient" menu, which provides easy access to some
-;; common (and some not so common) functions in mu4e. enable this with:
-(require 'mu4e-transient)
-(global-set-key (kbd "C-c m") #'mu4e-transient-menu)
-
-;;send mail using postfix
+;; send mail using postfix
 (setq send-mail-function 'sendmail-send-it)
 (setq message-send-mail-function 'message-send-mail-with-sendmail)
 
 (setq mu4e-maildir (expand-file-name "~/.localsyncmail/neuronfarm/"))
 
-;; (add-to-list 'mu4e-bookmarks
-;;   '( :name  "ASR"
-;;      :query "maildir:/IPGP/Listes/ASR"
-;;      :key   ?z))
-;; (add-to-list 'mu4e-bookmarks
-;;   '( :name  "Respire"
-;;      :query "maildir:/IPGP/Listes/Respire"
-;;      :key   ?y))
-;; (add-to-list 'mu4e-bookmarks
-;;   '( :name  "Respire Copile"
-;;      :query "maildir:/IPGP/Listes/Respire/copile"
-;;      :key   ?x))
-;; (add-to-list 'mu4e-bookmarks
-;;   '( :name  "hackesr"
-;;      :query "maildir:/IPGP/Listes/hackesr"
-;;      :key   ?d))
-;; (add-to-list 'mu4e-bookmarks
-;;   '( :name  "IPGP"
-;;      :query "maildir:/IPGP"
-;;      :key   ?a))
-;; (add-to-list 'mu4e-bookmarks
-;;   '( :name  "Inbox"
-;;      :query "maildir:/Inbox"
-;;      :key   ?c))
-;; (add-to-list 'mu4e-bookmarks
-;;   '( :name  "Big messages"
-;;      :query "size:5M..500M"
-;;      :key   ?b))
-;; (add-to-list 'mu4e-bookmarks
-;;   '( :name  "Flag"
-;;      :query "flag:flagged"
-;;      :key   ?f))
-;; (add-to-list 'mu4e-bookmarks
-;;   '( :name  "IPGP : PDF in attachment"
-;;      :query "maildir:/IPGP and mime:application/pdf"
-;;      :key   ?g
-;;      :hide-unread t
-;;      ))
-;; (add-to-list 'mu4e-bookmarks
-;;   '( :name  "IPGP : more than7 days less than 2 month"
-;;      :query "maildir:/IPGP and date:2m..1W"
-;;      :key   ?h))
-;; (add-to-list 'mu4e-bookmarks
-;;   '( :name  "Unread not in Listes"
-;; 	    :query "flag:unread NOT flag:listg"
-;; 	    :key   ?i))
-;; (add-to-list 'mu4e-bookmarks
-;;   '( :name  "Spams"
-;; 	    :query "maildir:/Spams/*"
-;; 	    :key   ?j))
-
-;; Today's messages -- date:today..now
-;; Unread messages  -- flag:unread AND NOT flag:trashed
-;; Last 7 days      -- date:7d..now
-
-
+;; Bookmarks configuration
 (setq mu4e-bookmarks
       `(
 	( :name "Today NOT List"
@@ -127,12 +39,18 @@
 	( :name  "IPGP"
 	  :query "maildir:/IPGP"
 	  :key   ?I)
+	( :name  "Proxmox-VE"
+	  :query "maildir:/IPGP/Proxmox-VE"
+	  :key   ?V)
+	( :name  "GLPI-Hotline"
+	  :query "maildir:/IPGP/GLPI-Hotline"
+	  :key   ?H)			
 	( :name  "Flagged"
 	  :query "flag:flagged"
 	  :key   ?f)
 	( :name  "Spams"
 	  :query "maildir:/Spams"
-	  :key   ?S)	
+	  :key   ?S)
 	( :name "IPGP   : last 7 days"
 	  :query "maildir:/IPGP AND date:7d..now"
 	  :key ?l)
@@ -171,7 +89,10 @@
 		 :key   ?h)			
 	( :name  "List   : GT-ZFS"
 	  :query "maildir:/IPGP/Listes/GT-ZFS"
-	  :key   ?z)		
+	  :key   ?z)
+	( :name  "List   : GT-Proxmox"
+	  :query "maildir:/IPGP/Listes/proxmox-gt"
+	  :key   ?P)			
 	( :name  "List   : FreeBSD bugs"
 	  :query "maildir:/IPGP/Listes/FreeBSD/bugs"
 	  :key   ?B)
@@ -219,29 +140,17 @@
 
 ;; enable inline images
 (setq mu4e-view-show-images t)
-;; use imagemagick, if available
 (when (fboundp 'imagemagick-register-types)
   (imagemagick-register-types))
 
 ;;; SMTP
-;; /!\ check if it's installed
 (setq sendmail-program "msmtp")
-;; Configure the function to use for sending mail
 (setq message-send-mail-function 'smtpmail-send-it)
-;; (smtpmail-auth-credentials . "~/.authinfo.gpg" )
 
 (setq smtpmail-debug-info t
       smtpmail-debug-verb t)
 
-;;; question replay to all
-;; (defun compose-reply-wide-or-not-please-ask ()
-;;   "Ask whether to reply-to-all or not."
-;;   (interactive)
-;;   (mu4e-compose-reply (yes-or-no-p "Reply to all? : to avoid question use W.")))
-;; (define-key mu4e-compose-minor-mode-map (kbd "R")
-;;   #'compose-reply-wide-or-not-please-ask)
-
-;;; mu4e context
+;; mu4e contexts
 (setq mu4e-contexts
       `( ,(make-mu4e-context
        	  :name "NeuronFarm"
@@ -273,51 +182,55 @@
 			  (string-match-p "^/IPGP" (mu4e-message-field msg :maildir))))
 	  :vars '( (user-mail-address	    . "lecocq@ipgp.fr" )
 		   (user-full-name	    . "Michel Le Cocq" )
+		   (send-mail-function      . smtpmail-send-it )
+		   (smtpmail-auth-credentials . "~/.authinfo" )
+		   (smtpmail-smtp-user      . "lecocq")		   
+		   (smtpmail-smtp-server    . "smtps.ipgp.fr")
+                   (smtpmail-smtp-service   . 465)
+                   (smtpmail-stream-type    . ssl) )
+	  )
+       ,(make-mu4e-context
+	  :name "HOTLINE-IPGP"
+	  :enter-func (lambda () (mu4e-message "Switch to the HOTLINE-IPGP context"))
+	  ;; no leave-func
+	  ;; we match based on the maildir of the message
+	  ;; this matches maildir /Arkham and its sub-directories
+	  :match-func (lambda (msg)
+			(when msg
+			  (string-match-p "^/IPGP" (mu4e-message-field msg :maildir))))
+	  :vars '( (user-mail-address	    . "hotline@ipgp.fr" )
+		   (user-full-name	    . "Service Informatique IPGP" )
 		  (send-mail-function      . smtpmail-send-it )
 		                  (smtpmail-auth-credentials . "~/.authinfo" )
 		   (smtpmail-smtp-user      . "lecocq")		   
 		   (smtpmail-smtp-server    . "smtps.ipgp.fr")
                    (smtpmail-smtp-service   . 465)
                    (smtpmail-stream-type    . ssl) )
-	  )))
-
-;; set `mu4e-context-policy` and `mu4e-compose-policy` to tweak when mu4e should
-;; guess or ask the correct context, e.g.
-
-;; start with the first (default) context; 
-;; default is to ask-if-none (ask when there's no context yet, and none match)
-;; (setq mu4e-context-policy 'pick-first)
-
-;; compose with the current context is no context matches;
-;; default is to ask 
-;; (setq mu4e-compose-context-policy nil)
+	  )       
+       ))
 
 ;; don't keep message buffers around
 (setq message-kill-buffer-on-exit t)
-;; attachments go here
 (setq mu4e-attachment-dir  "~/Downloads")
 
-;; when you reply to a message, use the identity that the mail was sent to
-;; the cpbotha variation -- function that checks to, cc and bcc fields
+;; function that checks to, cc and bcc fields
 (defun cpb-mu4e-is-message-to (msg rx)
   "Check if to, cc or bcc field in MSG has any address in RX."
   (or (mu4e-message-contact-field-matches msg :to rx)
       (mu4e-message-contact-field-matches msg :cc rx)
       (mu4e-message-contact-field-matches msg :bcc rx)))
 
-;; setup default identity here:
-;; general emacs mail settings; used when composing e-mail
-;; the non-mu4e-* stuff is inherited from emacs/message-mode
+;; default identity
 (setq user-mail-address "nomad@neuronfarm.net"
       user-full-name  "Michel Le Cocq")
 
 ;; don't save message to Sent Messages, IMAP takes care of this
 (setq mu4e-sent-messages-behavior 'delete)
 
-(setq message-ignored-mail-headers "^Date:" )
+(setq message-ignored-mail-headers "^Date:")
 
+;; add Bcc/Cc based on context
 (add-hook 'mu4e-compose-mode-hook
-   ;; add me in Bcc based on context
    (lambda()
     (let* ((ctx (mu4e-context-current))
   	    (name (if ctx (mu4e-context-name ctx))))
@@ -326,10 +239,11 @@
   	  ((string= name "NeuronFarm")
             (save-excursion (message-add-header "Bcc: nomad@neuronfarm.net\n")))
   	  ((string= name "IPGP")
-	   (save-excursion (message-add-header "Bcc: lecocq@ipgp.fr\n")))) ))
+	   (save-excursion (message-add-header "Bcc: lecocq@ipgp.fr\n")))
+  	  ((string= name "HOTLINE-IPGP")
+	   (save-excursion (message-add-header "Cc: hotline@ipgp.fr\nBcc: lecocq@ipgp.fr\n")))) ))
     )
-   ;; spell check and flychek during composition
-   ;; limit to 72
+   ;; spell check and flycheck during composition
    (defun my-do-compose-stuff ()
            "My settings for message composition."
            (set-fill-column 72)
@@ -345,11 +259,10 @@
           (mu4e-read-option "Signature:"
             '(("pro" .
 	       (concat
-"Michel LE COCQ : CNRS : UMR7154 - UAR 3454\n"
+"Michel LE COCQ : CNRS : UMR7154 - UAR 3454\n"		
 "IPGP : Institut de Physique du Globe de Paris\n"
-"  Service Mutualisé : Virtualisation/Stockage\n"
-"ResInfo :  GT-Proxmox  GT-ZFS  Copil  Respire\n"
-"Tél +33 (0)6 26 56 15 61\n"))
+"RSI  : Responsable Service Informatique\n"
+"Tél  : +33 (0)6 26 56 15 61\n"))
             ("maison" .
 	       (concat
 "Michel Le Cocq | 06 16 25 43 24\n"
@@ -360,7 +273,9 @@
                ("short" .
 		"Michel Le Cocq\n")
                ("really-short" .
-		"M\n")	       
+		"M\n")
+               ("HOTLINE-IPGP" .
+		"Service Informatique IPGP\n")	      	       	       
 	       ))))
     (save-restriction
       (narrow-to-region (point) (point))
@@ -368,18 +283,16 @@
   ))
 
 (add-hook 'mu4e-compose-mode-hook
-          (lambda () (local-set-key (kbd "C-c C-w") #'my-mu4e-choose-signature)) )
+          (lambda () (local-set-key (kbd "C-c C-w") #'my-mu4e-choose-signature)))
  
-;; a V opens the current message in the default web browsers.
+;; open message in browser
 (add-to-list 'mu4e-view-actions '("ViewInBrowser" . mu4e-action-view-in-browser) t)
 (add-to-list 'mu4e-view-actions '("browse message" . mu4e-action-view-in-browser))
 
-;; 29.12.2021 Désactivé pour voir su cela résoud le souci de mails qui n'apparaissent pas si 'vue' sur un autre client
-;; speed up indexing
-;; https://www.djcbsoftware.nl/code/mu/mu4e/Retrieval-and-indexing.html
+;; indexing configuration
 (setq
   mu4e-index-cleanup nil      ;; don't do a full cleanup check
-  mu4e-index-lazy-check t)    ;; don't consider up-to-date dirs
+  mu4e-index-lazy-check nil)  ;; consider up-to-date dirs
 
 ;; mu4e-thread-folding
 (load-user-file "mu4e-thread-folding.el")
@@ -429,20 +342,13 @@
 (define-key mu4e-headers-mode-map (kbd "y")  'mu4e-headers-fold-all)
 (define-key mu4e-headers-mode-map (kbd "<right>")   'mu4e-headers-unfold-at-point)
 (define-key mu4e-headers-mode-map (kbd "Y") 'mu4e-headers-unfold-all)
-;; end -- mu4e-thread-folding
 
-;; ignore some auto imported adress
+;; contact filter processor
 (defun my-contact-processor (contact)
   (cond
-    ;; remove unwanted
     ((string-match-p "lemarchand@ipgp.fr" contact) nil)
     ((string-match-p "informaticien@ipgp.fr" contact) nil)   
     ((string-match-p "noreply" contact) nil)
-    ;;
-    ;; jonh smiht --> John Smith
-    ;; ((string-match "jonh smiht" contact)
-    ;;    (replace-regexp-in-string "jonh smiht" "John Smith" contact))
     (t contact)))
 
 (setq mu4e-contact-process-function 'my-contact-processor)
-;; end -- ignore some auto imported adress
