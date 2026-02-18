@@ -12,7 +12,7 @@
   (package-refresh-contents :async)
   :config
   ;; Bellow will update your installed packages at startup if there is an update pending.
-  (auto-package-update-maybe)
+  ;; (auto-package-update-maybe)
   ;; You can register a check every day at a given time using auto-package-update-at-time:
   ;; (auto-package-update-at-time "09:00")
 
@@ -137,21 +137,20 @@
  '(ispell-dictionary nil)
  '(markdown-command "pandoc")
  '(package-selected-packages
-   '(all-the-icons-nerd-fonts apache-mode async auctex auto-complete-auctex
-			      auto-package-update boron-theme csharp-mode
-			      cyberpunk-theme dash dash-functional dashboard
-			      deft demap dictionary dired-sidebar editorconfig
-			      eglot elm-mode emamux epl exec-path-from-shell
-			      faceup flycheck flycheck-grammalecte frame-local
-			      git-commit-insert-issue helm-directory idlwave
-			      khalel markdown-mode minimap org org-caldav ov
-			      paredit pdf-tools pkg-info projectile python s
-			      salt-mode smart-mode-line
-			      smart-mode-line-atom-one-dark-theme
-			      tangotango-theme track-changes tramp
-			      transpose-frame verilog-mode vterm which-key
-			      window-tool-bar with-emacs xah-elisp-mode
-			      zenburn-theme))
+   '(all-the-icons-nerd-fonts apache-mode async auctex auto-package-update
+			      boron-theme company copilot copilot-chat
+			      csharp-mode dash dashboard deft demap dictionary
+			      dired-sidebar dirvish editorconfig eglot
+			      elixir-ts-mode erc exec-path-from-shell faceup
+			      flycheck-grammalecte flymake frame-local idlwave
+			      jsonrpc khalel less-css-mode magit markdown-mode
+			      minimap mu4e npm org ov paredit pdf-tools peg
+			      pkg-info popup projectile python reformatter s
+			      salt-mode tramp transpose-frame use-package
+			      verilog-mode wallpaper which-key window-tool-bar
+			      yasnippet))
+ '(package-vc-selected-packages
+   '((copilot :url "https://github.com/copilot-emacs/copilot.el" :branch "main")))
  '(sml/pre-modes-separator (propertize " " 'face 'sml/modes)))
 
 (defun markdown-to-html ()
@@ -166,7 +165,7 @@
 ;; installed packages.  Don't delete this line.  If you don't want it,
 ;; just comment it out by adding a semicolon to the start of the line.
 ;; You may delete these explanatory comments.
-(package-initialize)
+;; (package-initialize)
 
 (setq make-backup-files nil) 
 
@@ -214,6 +213,7 @@
 (setq locale-coding-system 'utf-8)
 (set-selection-coding-system 'utf-8)
 (prefer-coding-system 'utf-8)
+
 (setq coding-system-for-read 'utf-8)
 (setq coding-system-for-write 'utf-8)
 
@@ -548,3 +548,9 @@
 
 (when (display-graphic-p)
   (require 'all-the-icons))
+
+
+(use-package copilot
+   :vc (:url "https://github.com/copilot-emacs/copilot.el"
+             :rev :newest
+             :branch "main"))
