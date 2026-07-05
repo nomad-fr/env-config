@@ -25,8 +25,8 @@
 (setq deft-dir-list '("~/clouds/Cloud-Neuronfarm/Notes" "~/local/Nextcloud-SMV/Notes"))
 
 ;; Configure Deft to use .md as the file extension:
-(setq deft-default-extension "md")
-(setq deft-extension "md")
+(setq deft-default-extension "org")
+(setq deft-extension '("org" "md")) ;; (setq deft-extension "org")
 
 ;; To use Org mode in Deft files
 (setq deft-text-mode 'org-mode)

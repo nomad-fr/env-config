@@ -1,11 +1,5 @@
 ;; mu4e : begin
 
-(when (system-type-is-bsd)
-  (message "\nBSD mu4 loading\n")
-  (add-to-list 'load-path "~/mu/mu-1.12.9/build/mu4e/mu4e.el")
-  (setq mu4e-mu-binary "/home/nomad/bin/mu")  
-)
-
 (require 'mu4e)
 
 (global-set-key [f9] 'mu4e)
@@ -16,122 +10,128 @@
 (setq send-mail-function 'sendmail-send-it)
 (setq message-send-mail-function 'message-send-mail-with-sendmail)
 
-(setq mu4e-maildir (expand-file-name "~/.localsyncmail/neuronfarm/"))
+(setq mu4e-maildirs (expand-file-name "~/.localsyncmail/"))
 
 ;; Bookmarks configuration
 (setq mu4e-bookmarks
       `(
 	( :name "Today NOT List"
-          :query "date:today..now AND NOT maildir:/IPGP/Listes/*"
+          :query "date:today..now AND NOT maildir:/neuronfarm/IPGP/Listes/*"
 	  :key ?t)
 	( :name "Today List"
-          :query "date:today..now AND maildir:/IPGP/Listes/*"
+          :query "date:today..now AND maildir:/neuronfarm/IPGP/Listes/*"
 	  :key ?b)
 	( :name "All Till 4w NOT List"
-          :query "date:4w..now AND NOT maildir:/IPGP/Listes/*"
-	  :key ?e)		
-	( :name  "Drafts"
-	  :query "flag:draft and maildir:/Drafts/"
-	  :key   ?d)	
-	( :name  "Inbox"
-	  :query "maildir:/Inbox"
-	  :key   ?i)		
-	( :name  "IPGP"
-	  :query "maildir:/IPGP"
+          :query "date:4w..now AND NOT maildir:/neuronfarm/IPGP/Listes/*"
+	  :key ?e)
+	( :name  "Drafts     : NeuronFarm"
+	  :query "flag:draft and maildir:/neuronfarm/Drafts/"
+	  :key   ?d)
+        ( :name "Drafts     : CNRS"
+          :query "maildir:/cnrs/Brouillons"
+          :key   ?D)
+	( :name  "NeuronFarm :   Inbox"
+	  :query "maildir:/neuronfarm/Inbox"
+	  :key   ?i)
+	( :name  "IPGP       : ~ Inbox"
+	  :query "maildir:/neuronfarm/IPGP"
 	  :key   ?I)
+        ( :name "CNRS       :   Inbox"
+          :query "maildir:/cnrs/Inbox"
+          :key   ?C)   ;; <-- Supprime l'espace avant ?C
 	( :name  "Proxmox-VE"
-	  :query "maildir:/IPGP/Proxmox-VE"
+	  :query "maildir:/neuronfarm/IPGP/Proxmox-VE"
 	  :key   ?V)
 	( :name  "GLPI-Hotline"
-	  :query "maildir:/IPGP/GLPI-Hotline"
-	  :key   ?H)			
+	  :query "maildir:/neuronfarm/IPGP/GLPI-Hotline"
+	  :key   ?H)
 	( :name  "Flagged"
 	  :query "flag:flagged"
 	  :key   ?f)
 	( :name  "Spams"
-	  :query "maildir:/Spams"
+	  :query "maildir:/neuronfarm/Spams"
 	  :key   ?S)
 	( :name "IPGP   : last 7 days"
-	  :query "maildir:/IPGP AND date:7d..now"
+	  :query "maildir:/neuronfarm/IPGP AND date:7d..now"
 	  :key ?l)
 	( :name  "IPGP   : 2 month old till last week"
-	  :query "maildir:/IPGP and date:2m..1w"
-	  :key   ?L)	
+	  :query "maildir:/neuronfarm/IPGP and date:2m..1w"
+	  :key   ?L)
 	( :name "List   : * till last week"
-          :query "date:today..1w AND maildir:/IPGP/Listes/*"
+          :query "date:today..1w AND maildir:/neuronfarm/IPGP/Listes/*"
 	  :key ?T)	
 	( :name  "List   : * all of them"
-		 :query "maildir:/IPGP/Listes/*"
+		 :query "maildir:/neuronfarm/IPGP/Listes/*"
 		 :key   ?g)
 	( :name  "List   : ASR"
-		 :query "maildir:/IPGP/Listes/ASR"
+		 :query "maildir:/neuronfarm/IPGP/Listes/ASR"
 		 :key   ?a)
 	( :name  "List   : Respire"
-	  :query "maildir:/IPGP/Listes/Respire"
+	  :query "maildir:/neuronfarm/IPGP/Listes/Respire"
 	  :key   ?r)
 	( :name  "List   : Respire Copile"
-	  :query "maildir:/IPGP/Listes/Respire/copil"
+	  :query "maildir:/neuronfarm/IPGP/Listes/Respire/copil"
 	  :key   ?R)
 	( :name  "List   : stockage"
-	  :query "maildir:/IPGP/Listes/stockage"
+	  :query "maildir:/neuronfarm/IPGP/Listes/stockage"
 	  :key   ?c)
 	( :name  "List   : Proxmox"
-	  :query "maildir:/IPGP/Listes/Proxmox"
+	  :query "maildir:/neuronfarm/IPGP/Listes/Proxmox"
 	  :key   ?p)	
 	( :name  "List   : ceph"
-	  :query "maildir:/IPGP/Listes/Ceph"
+	  :query "maildir:/neuronfarm/IPGP/Listes/Ceph"
 	  :key   ?w)	
 	( :name  "List   : CEPH-users"
-	  :query "maildir:/IPGP/Listes/CEPH-users"
+	  :query "maildir:/neuronfarm/IPGP/Listes/CEPH-users"
 	  :key   ?s)
 	( :name  "List   : hackers"
-		 :query "maildir:/IPGP/Listes/hackesr"
+		 :query "maildir:/neuronfarm/IPGP/Listes/hackesr"
 		 :key   ?h)			
 	( :name  "List   : GT-ZFS"
-	  :query "maildir:/IPGP/Listes/GT-ZFS"
+	  :query "maildir:/neuronfarm/IPGP/Listes/GT-ZFS"
 	  :key   ?z)
 	( :name  "List   : GT-Proxmox"
-	  :query "maildir:/IPGP/Listes/proxmox-gt"
+	  :query "maildir:/neuronfarm/IPGP/Listes/proxmox-gt"
 	  :key   ?P)			
 	( :name  "List   : FreeBSD bugs"
-	  :query "maildir:/IPGP/Listes/FreeBSD/bugs"
+	  :query "maildir:/neuronfarm/IPGP/Listes/FreeBSD/bugs"
 	  :key   ?B)
 	( :name  "List   : FreeBSD fs"
-	  :query "maildir:/IPGP/Listes/FreeBSD/fs"
+	  :query "maildir:/neuronfarm/IPGP/Listes/FreeBSD/fs"
 	  :key   ?F)	
 	( :name  "Unread : NOT list folder"
-		 :query "flag:unread NOT maildir:/IPGP/Listes/*"
+		 :query "flag:unread NOT maildir:/neuronfarm/IPGP/Listes/*"
 		 :key   ?U)
 	( :name "Unread : All list messages"
-		:query "flag:unread AND maildir:/IPGP/Listes/*"
+		:query "flag:unread AND maildir:/neuronfarm/IPGP/Listes/*"
 	  :key ?v)			
 	( :name "Unread : All messages"
 		:query "flag:unread AND NOT flag:trashed"
-	  :key ?u)		
-	))
+	  :key ?u)			
+      ))
       
-(setq mu4e-inbox-folder "/Inbox")
-(setq mu4e-drafts-folder "/Drafts")
-(setq mu4e-sent-folder   "/Inbox")
-(setq mu4e-trash-folder  "/Trash")
-
 ;; rename file when moving them
 (setq mu4e-change-filenames-when-moving t)
 
 ;; compose messages in a separate frame
 (setq mu4e-compose-in-new-frame t)
 
-
 ;; mu4e seems to remove myself from the Cc:-list
 ;; how can I prevent that?
 (setq mu4e-compose-keep-self-cc t)
-
 
 ;; default singature
 ;;(setq message-signature-file "~/.emacs.d/.signature.neuronfarm") ; put your signature in this file
 
 ; get mail
-(setq mu4e-get-mail-command "mbsync -c ~/.emacs.d/.mbsyncrc neuronfarm"
+;; (setq mu4e-get-mail-command "mbsync -c ~/.emacs.d/.mbsyncrc neuronfarm"
+;;       mu4e-html2text-command "w3m -T text/html"
+;;       mu4e-update-interval 120
+;;       mu4e-headers-auto-update t
+;;       ;; mu4e-compose-signature-auto-include nil
+;;       )
+
+(setq mu4e-get-mail-command "mbsync -c ~/.emacs.d/.mbsyncrc neuronfarm; mbsync -c ~/.emacs.d/.mbsyncrc cnrs"
       mu4e-html2text-command "w3m -T text/html"
       mu4e-update-interval 120
       mu4e-headers-auto-update t
@@ -151,63 +151,82 @@
       smtpmail-debug-verb t)
 
 ;; mu4e contexts
+;; mu4e contexts
 (setq mu4e-contexts
       `( ,(make-mu4e-context
-       	  :name "NeuronFarm"
-       	  :enter-func (lambda () (mu4e-message "Entering NeuronFarm context"))
-          :leave-func (lambda () (mu4e-message "Leaving NeuronFarm context"))
-       	  ;; we match based on the contact-fields of the message
-       	  :match-func (lambda (msg)
-       			(when msg 
-       			  (mu4e-message-contact-field-matches msg 
-       			    :to "nomad@neuronfarm.net")))
-       	  :vars '( (user-mail-address	    . "nomad@neuronfarm.net"  )
-       		   (user-full-name	    . "Michel Le Cocq" )
-		   (smtpmail-smtp-server    . "mail.neuronfarm.net")
-                   (smtpmail-smtp-service   . 587)
-		   (smtpmail-stream-type    . starttls)
-		   (smtpmail-smtp-user      . "nomad@neuronfarm.net")
-		   (starttls-gnutls-program "gnutls-cli")
-		   (smtpmail-use-gnutls t)
-		 )	         
-	    ) 
-       ,(make-mu4e-context
-	  :name "IPGP"
-	  :enter-func (lambda () (mu4e-message "Switch to the IPGP context"))
-	  ;; no leave-func
-	  ;; we match based on the maildir of the message
-	  ;; this matches maildir /Arkham and its sub-directories
-	  :match-func (lambda (msg)
-			(when msg
-			  (string-match-p "^/IPGP" (mu4e-message-field msg :maildir))))
-	  :vars '( (user-mail-address	    . "lecocq@ipgp.fr" )
-		   (user-full-name	    . "Michel Le Cocq" )
-		   (send-mail-function      . smtpmail-send-it )
-		   (smtpmail-auth-credentials . "~/.authinfo" )
-		   (smtpmail-smtp-user      . "lecocq")		   
-		   (smtpmail-smtp-server    . "smtps.ipgp.fr")
-                   (smtpmail-smtp-service   . 465)
-                   (smtpmail-stream-type    . ssl) )
-	  )
-       ,(make-mu4e-context
-	  :name "HOTLINE-IPGP"
-	  :enter-func (lambda () (mu4e-message "Switch to the HOTLINE-IPGP context"))
-	  ;; no leave-func
-	  ;; we match based on the maildir of the message
-	  ;; this matches maildir /Arkham and its sub-directories
-	  :match-func (lambda (msg)
-			(when msg
-			  (string-match-p "^/IPGP" (mu4e-message-field msg :maildir))))
-	  :vars '( (user-mail-address	    . "hotline@ipgp.fr" )
-		   (user-full-name	    . "Service Informatique IPGP" )
-		  (send-mail-function      . smtpmail-send-it )
-		                  (smtpmail-auth-credentials . "~/.authinfo" )
-		   (smtpmail-smtp-user      . "lecocq")		   
-		   (smtpmail-smtp-server    . "smtps.ipgp.fr")
-                   (smtpmail-smtp-service   . 465)
-                   (smtpmail-stream-type    . ssl) )
-	  )       
-       ))
+           :name "NeuronFarm"
+           :enter-func (lambda () (mu4e-message "Entering NeuronFarm context"))
+           :leave-func (lambda () (mu4e-message "Leaving NeuronFarm context"))
+           :match-func (lambda (msg)
+                         (when msg
+                           (mu4e-message-contact-field-matches msg :to "nomad@neuronfarm.net")))
+           :vars '((user-mail-address . "nomad@neuronfarm.net")
+                   (user-full-name . "Michel Le Cocq")
+                   (smtpmail-smtp-server . "mail.neuronfarm.net")
+                   (smtpmail-smtp-service . 587)
+                   (smtpmail-stream-type . starttls)
+                   (smtpmail-smtp-user . "nomad@neuronfarm.net")
+                   (starttls-gnutls-program "gnutls-cli")
+                   (smtpmail-use-gnutls t)
+                   (mu4e-inbox-folder . "neuronfarm/Inbox")
+                   (mu4e-drafts-folder . "neuronfarm/Drafts")
+                   (mu4e-sent-folder . "neuronfarm/Inbox")
+                   (mu4e-trash-folder . "neuronfarm/Trash"))
+	   )
+
+  
+,(make-mu4e-context
+           :name "IPGP"
+           :enter-func (lambda () (mu4e-message "Switch to the IPGP context"))
+           :match-func (lambda (msg)
+                         (when msg
+                           (string-match-p "/neuronfarm/IPGP" (mu4e-message-field msg :maildir))))
+           :vars '((user-mail-address . "lecocq@ipgp.fr")
+                   (user-full-name . "Michel Le Cocq")
+                   (send-mail-function . smtpmail-send-it)
+                   (smtpmail-auth-credentials . "~/.authinfo")
+                   (smtpmail-smtp-user . "lecocq")
+                   (smtpmail-smtp-server . "smtps.ipgp.fr")
+                   (smtpmail-smtp-service . 465)
+                   (smtpmail-stream-type . ssl)
+                   (mu4e-sent-folder . "neuronfarm/IPGP")))
+
+,(make-mu4e-context
+           :name "HOTLINE-IPGP"
+           :enter-func (lambda () (mu4e-message "Switch to the HOTLINE-IPGP context"))
+           :match-func (lambda (msg)
+                         (when msg
+                           (string-match-p "/neuronfarm/IPGP" (mu4e-message-field msg :maildir))))
+           :vars '((user-mail-address . "hotline@ipgp.fr")
+                   (user-full-name . "Service Informatique IPGP")
+                   (send-mail-function . smtpmail-send-it)
+                   (smtpmail-auth-credentials . "~/.authinfo")
+                   (smtpmail-smtp-user . "lecocq")
+                   (smtpmail-smtp-server . "smtps.ipgp.fr")
+                   (smtpmail-smtp-service . 465)
+                   (smtpmail-stream-type . ssl)
+                   (mu4e-sent-folder . "neuronfarm/IPGP")))
+
+,(make-mu4e-context
+           :name "CNRS"
+           :enter-func (lambda () (mu4e-message "Switch to the CNRS context"))
+           :match-func (lambda (msg)
+                         (when msg
+                           (string-match-p "/cnrs" (mu4e-message-field msg :maildir))))
+           :vars '((user-mail-address . "michel.lecocq@cnrs.fr")
+                   (user-full-name . "Michel Le Cocq")
+                   (send-mail-function . smtpmail-send-it)
+                   (smtpmail-smtp-server . "smtp.cnrs.fr")
+                   (smtpmail-smtp-service . 465)
+                   (smtpmail-stream-type . ssl)
+                   (smtpmail-smtp-user . "michel.le-cocq@ods.services")
+                   (smtpmail-auth-credentials . "~/.authinfo")
+                   (mu4e-inbox-folder . "cnrs/Inbox")
+                   (mu4e-drafts-folder . "cnrs/Brouillons")
+                   (mu4e-sent-folder . "cnrs/Inbox")
+                   (mu4e-trash-folder . "cnrs/Éléments supprimés")))
+
+	 ))
 
 ;; don't keep message buffers around
 (setq message-kill-buffer-on-exit t)
@@ -230,27 +249,27 @@
 (setq message-ignored-mail-headers "^Date:")
 
 ;; add Bcc/Cc based on context
+(defun my-do-compose-stuff ()
+  "My settings for message composition."
+  (set-fill-column 72)
+  (flycheck-mode)
+  (flyspell-mode))
+
 (add-hook 'mu4e-compose-mode-hook
-   (lambda()
+  (lambda ()
     (let* ((ctx (mu4e-context-current))
-  	    (name (if ctx (mu4e-context-name ctx))))
+           (name (if ctx (mu4e-context-name ctx))))
       (when name
-  	(cond
-  	  ((string= name "NeuronFarm")
-            (save-excursion (message-add-header "Bcc: nomad@neuronfarm.net\n")))
-  	  ((string= name "IPGP")
-	   (save-excursion (message-add-header "Bcc: lecocq@ipgp.fr\n")))
-  	  ((string= name "HOTLINE-IPGP")
-	   (save-excursion (message-add-header "Cc: hotline@ipgp.fr\nBcc: lecocq@ipgp.fr\n")))) ))
-    )
-   ;; spell check and flycheck during composition
-   (defun my-do-compose-stuff ()
-           "My settings for message composition."
-           (set-fill-column 72)
-           (flycheck-mode)
-	   (flyspell-mode)
-	  )
-)
+        (cond
+         ((string= name "NeuronFarm")
+          (save-excursion (message-add-header "Bcc: nomad@neuronfarm.net\n")))
+         ((string= name "IPGP")
+          (save-excursion (message-add-header "Bcc: lecocq@ipgp.fr\n")))
+         ((string= name "CNRS")
+          (save-excursion (message-add-header "Bcc: michel.lecocq@cnrs.fr\n")))	 
+         ((string= name "HOTLINE-IPGP")
+          (save-excursion (message-add-header "Cc: hotline@ipgp.fr\nBcc: lecocq@ipgp.fr\n"))))
+      (my-do-compose-stuff)))))
 
 (defun my-mu4e-choose-signature ()
   "Insert one of a number of sigs"
