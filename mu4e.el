@@ -189,7 +189,7 @@
                    (smtpmail-smtp-server . "smtps.ipgp.fr")
                    (smtpmail-smtp-service . 465)
                    (smtpmail-stream-type . ssl)
-                   (mu4e-sent-folder . "neuronfarm/IPGP")))
+                   (mu4e-sent-folder . "/neuronfarm/IPGP")))
 
 ,(make-mu4e-context
            :name "HOTLINE-IPGP"
@@ -205,7 +205,7 @@
                    (smtpmail-smtp-server . "smtps.ipgp.fr")
                    (smtpmail-smtp-service . 465)
                    (smtpmail-stream-type . ssl)
-                   (mu4e-sent-folder . "neuronfarm/IPGP")))
+                   (mu4e-sent-folder . "/neuronfarm/IPGP")))
 
 ,(make-mu4e-context
            :name "CNRS"
@@ -221,10 +221,10 @@
                    (smtpmail-stream-type . ssl)
                    (smtpmail-smtp-user . "michel.le-cocq@ods.services")
                    (smtpmail-auth-credentials . "~/.authinfo")
-                   (mu4e-inbox-folder . "cnrs/Inbox")
-                   (mu4e-drafts-folder . "cnrs/Brouillons")
-                   (mu4e-sent-folder . "cnrs/Inbox")
-                   (mu4e-trash-folder . "cnrs/Éléments supprimés")))
+                   (mu4e-inbox-folder . "/cnrs/Inbox")
+                   (mu4e-drafts-folder . "/cnrs/Brouillons")
+                   (mu4e-sent-folder . "/cnrs/Inbox")
+                   (mu4e-trash-folder . "/cnrs/Éléments supprimés")))
 
 	 ))
 
