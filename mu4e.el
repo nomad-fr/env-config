@@ -346,14 +346,15 @@
             (+ (length (mu4e-message-field msg :to))
                (length (mu4e-message-field msg :cc))))))))
 
-(setq mu4e-headers-fields '(
+(setq mu4e-headers-fields '(			    
 			    (:empty         .    0)
                             (:human-date    .   10)
 			    (:flags         .    6)
 			    (:recipnum      .    6)
 			    (:mailing-list  .   12)
                             (:from-or-to    .   22)
-			    (:thread-subject       .   80)			    
+			    (:thread-subject       .   100)
+			    (:maildir       .   30)
 			    ))
 
 (define-key mu4e-headers-mode-map (kbd "<tab>")     'mu4e-headers-toggle-at-point)
