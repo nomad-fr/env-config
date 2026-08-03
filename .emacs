@@ -1,3 +1,5 @@
+(setq package-install-upgrade-built-in t)
+
 (use-package auto-package-update
   ;; https://github.com/rranelli/auto-package-update.el
   
@@ -147,9 +149,9 @@
 			      jsonrpc khalel less-css-mode magit markdown-mode
 			      minimap mu4e mu4e-headers npm org ov paredit
 			      pdf-tools peg pkg-info popup projectile python
-			      reformatter s salt-mode tramp transpose-frame
-			      use-package verilog-mode wallpaper which-key
-			      window-tool-bar yasnippet))
+			      reformatter s salt-mode tramp transient
+			      transpose-frame use-package verilog-mode wallpaper
+			      which-key window-tool-bar yasnippet))
  '(package-vc-selected-packages
    '((copilot :url "https://github.com/copilot-emacs/copilot.el" :branch "main")))
  '(sml/pre-modes-separator (propertize " " 'face 'sml/modes)))
