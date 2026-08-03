@@ -354,7 +354,7 @@
 			    (:mailing-list  .   12)
                             (:from-or-to    .   22)
 			    (:thread-subject       .   100)
-			    (:maildir       .   30)
+			    (:maildir       .   50)
 			    ))
 
 (define-key mu4e-headers-mode-map (kbd "<tab>")     'mu4e-headers-toggle-at-point)

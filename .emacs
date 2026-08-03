@@ -145,11 +145,11 @@
 			      elixir-ts-mode erc exec-path-from-shell faceup
 			      flycheck-grammalecte flymake frame-local idlwave
 			      jsonrpc khalel less-css-mode magit markdown-mode
-			      minimap mu4e npm org ov paredit pdf-tools peg
-			      pkg-info popup projectile python reformatter s
-			      salt-mode tramp transpose-frame use-package
-			      verilog-mode wallpaper which-key window-tool-bar
-			      yasnippet))
+			      minimap mu4e mu4e-headers npm org ov paredit
+			      pdf-tools peg pkg-info popup projectile python
+			      reformatter s salt-mode tramp transpose-frame
+			      use-package verilog-mode wallpaper which-key
+			      window-tool-bar yasnippet))
  '(package-vc-selected-packages
    '((copilot :url "https://github.com/copilot-emacs/copilot.el" :branch "main")))
  '(sml/pre-modes-separator (propertize " " 'face 'sml/modes)))
@@ -447,9 +447,8 @@
 
 ;;(package-install 'flycheck)
 
-(global-flycheck-mode)
-
-(add-hook 'after-init-hook #'global-flycheck-mode)
+(with-eval-after-load 'flycheck
+  (global-flycheck-mode))
 
 (with-eval-after-load 'flycheck  
   (require 'flycheck-grammalecte)
@@ -496,9 +495,22 @@
 (defun load-user-file (file)
   (interactive "f")
   "Load a file in current user's configuration directory"
-  (load-file (expand-file-name file user-init-dir)))
+  (let ((file-path (expand-file-name file user-init-dir)))
+    (if (file-exists-p file-path)
+        (load-file file-path)
+      (message "Warning: %s not found, skipping..." file-path))))
 
-(load-user-file "mu4e.el")
+;; Load mu4e configuration lazily when mu4e is actually invoked
+;; This avoids the static-when error that occurs during startup
+(eval-after-load 'mu4e
+  '(progn
+     (let ((mu4e-file (expand-file-name "mu4e.el" user-init-dir)))
+       (when (file-exists-p mu4e-file)
+         (load-file mu4e-file)))))
+
+;; Set up the keybinding for lazy loading
+(global-set-key [f9] (lambda () (interactive) (require 'mu4e) (mu4e)))
+
 (load-user-file "tramp.el")
 (load-user-file "org-mode.el")
 (load-user-file "flycheck.el")
