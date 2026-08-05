@@ -8,6 +8,12 @@
 #
 # Logo key Mod4. Use Mod1 for Alt.
 set $mod Mod4
+#set $mod RControl
+
+# For specifying modifier keys, you can use the XKB modifier names Shift, Lock (for Caps Lock), Control, Mod1
+# (for  Alt),  Mod2  (for  Num  Lock),  Mod3  (for XKB modifier Mod3), Mod4 (for the Logo key), and Mod5 (for
+# AltGr). In addition, you can use the aliases  Ctrl (for Control), Alt (for Alt), and Super  (for  the  Logo
+# key).
 
 # Home row direction keys, like vim
 # set $left h
@@ -23,7 +29,6 @@ set $term footclient
 #set $menu wofi
 set $menu fuzzel
 
-
 set $p ~/.config/sway
 
 include /etc/sway/config-vars.d/*
@@ -31,6 +36,10 @@ include /etc/sway/config-vars.d/*
 # titlebar borders and padding
 titlebar_padding 10 1
 titlebar_border_thickness 1
+
+# remove header of all window
+default_border pixel 3
+default_floating_border pixel 1
 
 ### Output configuration
 #
@@ -67,18 +76,20 @@ exec swayidle -w \
     timeout 600 $lock \
     timeout 570 'swaymsg "output * dpms off"' \
     resume 'swaymsg "output * dpms on"' \
+    before-sleep 'playerctl pause; swaylock' \
     before-sleep $lock
 
-# Manual lock
+# manual lock
 
 #     Win + l to lock the screen immediately
 #     in 10 sec also switch the screen off
 
-set $lockman exec bash ~/.config/sway/lockman.sh
-bindsym $mod+l exec $lockman
+set $lockman 'exec bash ~/.config/sway/lockman.sh'
+bindsym $mod+l exec '$lockman'
+#before-sleep 'playerctl pause; swaylock'
 
 #
-# This will lock your screen after 300 seconds of inactivity, then turn off
+# this will lock your screen after 300 seconds of inactivity, then turn off
 # your displays after another 300 seconds, and turn your screens back on when
 # resumed. It will also lock your screen before your computer goes to sleep.
 
@@ -105,8 +116,13 @@ bindswitch lid:on exec $lockman
 
 input * {
 
-      #compose key right ctrl
-      xkb_options compose:rctrl 
+      ## Compose
+      ## lalt -> meta emacs
+      ## lwin -> Mod Sway
+      ## lctrl -> crontol 'normal'
+      #xkb_options compose:ralt
+      xkb_options compose:rctrl
+      #xkb_options compose:lctrl
 
       # permit tap has click
       tap enabled
@@ -120,7 +136,15 @@ input * {
 }
 input 1386:18668:Wacom_HID_48EC_Finger map_to_output eDP-1
 
-# You can get the names of your inputs by running: swaymsg -t get_inputs
+
+input "type:touchpad" {
+    tap enabled         # enables click-on-tap
+    tap_button_map lrm  # tap with 1 finger = left click, 2 fingers = right click, 3 fingers = middle click
+    dwt enabled         # disable (touchpad) while typing
+    dwtp enabled        # disable (touchpad) while track pointing
+}
+
+# You Can get the names of your inputs by running: swaymsg -t get_inputs
 # Read `man 5 sway-input` for more information about this section.
 
 ### Key bindings
@@ -128,21 +152,27 @@ input 1386:18668:Wacom_HID_48EC_Finger map_to_output eDP-1
 # Basics:
 #
     bindsym $mod+f1 exec $term
-    bindsym $mod+f2 exec emacsclient -c
-    Bindsym $mod+f3 exec firefox
-    Bindsym $mod+f4 exec caja
+    # bindsym $mod+f2 exec emacsclient -c
+    # bindsym $mod+f2 exec emacsclient -c || (emacs --daemon; emacsclient -c)
+    bindsym $mod+f2 exec ~/bin/start-emacs.sh
+    bindsym $mod+f3 exec firefox
+    bindsym $mod+f4 exec caja
 
     # capture d'ecran
-    Bindsym $mod+f10 exec swaynag -t warning -m 'screenshot -> : ~/Pictures/' -z 'full' 'grim' -B 'selection' 'grim -g "$(slurp)"'
+    Bindsym $mod+print exec swaynag -t warning -m 'screenshot -> : ~/Pictures/' -z 'full' 'grim' -B 'selection' 'grim -g "$(slurp)"'
 
     # kill waybar to hide it
     bindsym $mod+home exec killall -SIGUSR1 waybar
+    #bindsym $mod+b exec "pkill -USR1 waybar"
 
     # Kill focused window
     bindsym $mod+Shift+k kill
 
     # Start your launcher
     bindsym $mod+d exec $menu
+
+    # Start window select
+    bindsym $mod+f exec ~/bin/list-window
 
     # Drag floating windows by holding down $mod and left mouse button.
     # Resize them with right mouse button + $mod.
@@ -165,6 +195,10 @@ input 1386:18668:Wacom_HID_48EC_Finger map_to_output eDP-1
     bindsym --locked XF86AudioRaiseVolume exec pactl set-sink-volume @DEFAULT_SINK@ +5%
     bindsym --locked XF86AudioLowerVolume exec pactl set-sink-volume @DEFAULT_SINK@ -5%
     bindsym --locked XF86AudioMute exec pactl set-sink-mute @DEFAULT_SINK@ toggle 
+    #bindsym --locked XF86AudioMicMute exec pactl set-source-mute @DEFAULT_SOURCE@ toggle
+    bindsym --locked XF86AudioMicMute exec pactl set-source-mute 5 toggle && pactl set-source-mute 6 toggle
+
+    bindsym --locked XF86AudioPlay exec playerctl play-pause
 
 #
 # Moving around:
@@ -235,10 +269,13 @@ input 1386:18668:Wacom_HID_48EC_Finger map_to_output eDP-1
     bindsym $mod+f11 fullscreen
 
     # Toggle the current focus between tiling and floating mode
-    bindsym $mod+Shift+space floating toggle
+    #bindsym $mod+Shift+space floating toggle
 
     # Swap focus between the tiling area and the floating area
-    bindsym $mod+space focus mode_toggle
+    #bindsym $mod+space focus mode_toggle
+
+    bindsym $mod+space         floating enable, border normal 1 
+    bindsym $mod+Shift+space   floating disable, border pixel 1
 
     # Move focus to the parent container
     bindsym $mod+a focus parent
@@ -249,11 +286,11 @@ input 1386:18668:Wacom_HID_48EC_Finger map_to_output eDP-1
     # You can send windows there and get them back later.
 
     # Move the currently focused window to the scratchpad
-    bindsym $mod+Shift+minus move scratchpad
+    # bindsym $mod+Shift+minus move scratchpad
 
     # Show the next scratchpad window or hide the focused scratchpad window.
     # If there are multiple scratchpad windows, this command cycles through them.
-    bindsym $mod+minus scratchpad show
+    # bindsym $mod+minus scratchpad show
 #
 # Resizing containers:
 #
@@ -298,6 +335,18 @@ bar {
     # }
     swaybar_command waybar
     workspace_buttons yes
+
+    # auto-hide waybar
+    hidden_state hide
+    mode hide
+    modifier Mod4
+}
+
+bar {
+    position top
+    swaybar_command waybar -c $HOME/.config/waybar/config-touch 
+    workspace_buttons yes
+
 }
 
 title {
@@ -330,10 +379,24 @@ title {
 exec nm-applet --indicator
 
 # Applets
-exec ~/bin/rot8
+exec emacs --daemon
 exec foot --server
 exec blueman-applet
-exec emacs --daemon
+#exec emacs --daemon
 exec sleep 5 && nextcloud --background
+
+# Notification Daemon
+exec swaync
+
+exec input-remapper-control --command autoload
+
+
+# Toggle control center
+bindsym $mod+Shift+n exec swaync-client -t -sw
+
+exec ruby /home/nomad/bin/watch_tablet
+#exec $HOME/bin/tablet_util.sh lisgd &
+exec $HOME/bin/rot8 --hooks "/home/nomad/bin/restart-lisgd.sh"
+
 
 #include /etc/sway/config.d/*

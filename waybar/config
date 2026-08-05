@@ -1,61 +1,36 @@
 {
-    // "layer": "top", // Waybar at top layer
-    // "position": "bottom", // Waybar position (top|bottom|left|right)
-    "height": 18, // Waybar height (to be removed for auto height)
-    // "width": 1280, // Waybar width
+    // auto-hide waybar
+    "ipc": true,
+    // "height": 108, // Waybar height (to be removed for auto height)
+    "modules-left": [
+				"sway/workspaces",
+    		  	"custom/newworkspace",
+		     	"custom/emacs",
+    		   "custom/updates",
+		     "custom/last-backup",
+    		  "custom/ssh",
+		     "custom/scrub",
+		     "custom/zfs-error"
+		     ],
 
-    // Choose the order of the modules
-    "modules-left": ["sway/workspaces", "sway/mode"],
     "modules-center": ["sway/window"],
-    // "Modules-right": ["custom/media","pulseaudio","network", "backlight", "battery", "battery#bat2", "tray", "clock", "custom/lock", "custom/powermenu"],	
-       "modules-right": ["custom/media","pulseaudio","network", "backlight", "battery", "battery#bat2","custom/display", "tray", "clock", "custom/lock", "custom/powermenu"],
-    // "modules-right":    [               "pulseaudio","network",                                         "tray", "clock", "custom/lock", "custom/powermenu"],
-    
-    // Modules configuration
-    // "sway/workspaces": {
-    //     "disable-scroll": true,
-    //     "all-outputs": true,
-    //     "format": "{name}: {icon}",
-    //     "format-icons": {
-    //         "1": "",
-    //         "2": "",
-    //         "3": "",
-    //         "4": "",
-    //         "5": "",
-    //         "urgent": "",
-    //         "focused": "",
-    //         "default": ""
-    //     }
-    // },
-    "sway/mode": {
-        "format": "<span style=\"italic\">{}</span>"
-    },
-    "mpd": {
-        "format": "{stateIcon} {consumeIcon}{randomIcon}{repeatIcon}{singleIcon}{artist} - {album} - {title} ({elapsedTime:%M:%S}/{totalTime:%M:%S}) ⸨{songPosition}|{queueLength}⸩ ",
-        "format-disconnected": "Disconnected ",
-        "format-stopped": "{consumeIcon}{randomIcon}{repeatIcon}{singleIcon}Stopped ",
-        "unknown-tag": "N/A",
-        "interval": 2,
-        "consume-icons": {
-            "on": " "
-        },
-        "random-icons": {
-            "off": "<span color=\"#f53c3c\"></span> ",
-            "on": " "
-        },
-        "repeat-icons": {
-            "on": " "
-        },
-        "single-icons": {
-            "on": "1 "
-        },
-        "state-icons": {
-            "paused": "",
-            "playing": ""
-        },
-        "tooltip-format": "MPD (connected)",
-        "tooltip-format-disconnected": "MPD (disconnected)"
-    },
+
+    "modules-right": [
+    		      "custom/menu",
+		      "custom/media",
+		      "pulseaudio",
+		      // "network",
+		      "battery",
+		      "backlight",
+		      "custom/rot8",
+		      "custom/display",
+		      "tray",
+		      "clock",
+		      "custom/lock",
+		      "custom/powermenu"
+		      ],
+
+
     "idle_inhibitor": {
         "format": "{icon}",
         "format-icons": {
@@ -63,35 +38,30 @@
             "deactivated": ""
         }
     },
+    
     "tray": {
-        // "icon-size": 21,
         "spacing": 10
     },
+ 
+    // https://www.vertex42.com/ExcelTips/unicode-symbols.html
+
     "clock": {
-        // "timezone": "America/New_York",
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
-        "format-alt": "{:%Y-%m-%d}"
+        "tooltip": false,
+        "timezone": "Europe/Paris",
+	"format": "{:%H:%M}",
+	"format-alt": "{:%A, %B %d, %Y (%R)}  ",
     },
-    "cpu": {
-        "format": "{usage}% ",
-        "tooltip": false
-    },
-    "memory": {
-        "format": "{}% "
-    },
-    "temperature": {
-        // "thermal-zone": 2,
-        // "hwmon-path": "/sys/class/hwmon/hwmon2/temp1_input",
-        "critical-threshold": 80,
-        // "format-critical": "{temperatureC}°C {icon}",
-        "format": "{temperatureC}°C {icon}",
-        "format-icons": ["", "", ""]
-    },
+    
     "backlight": {
-        // "device": "acpi_video1",
-        "format": "{percent}% {icon}",
-        "format-icons": ["", ""]
-    },
+    		 "interval": 5,
+		 "format": "{icon}",
+		 "format-alt": "{percent}% {icon}",
+		 "format-alt-click": "click-right",
+		 "format-icons": ["🌑", "🌒", "🌓", "🌔", "🌕"],
+		 "on-scroll-down": "brightnessctl s 2%-",
+		 "on-scroll-up": "brightnessctl s 2%+"
+		 },
+
     "battery": {
         "states": {
             // "good": 95,
@@ -106,19 +76,17 @@
         // "format-full": "",
         "format-icons": ["", "", "", "", ""]
     },
-    "battery#bat2": {
-        "bat": "BAT2"
-    },
 
     "network": {
-        // "interface": "wlp2*", // (Optional) To force the use of this interface
+    	  // (Optional) To force the use of this interface
+        // "interface": "wlp2*",
         "format-wifi": "{essid} ({signalStrength}%) ",
         "format-ethernet": "{ifname}: {ipaddr}/{cidr} ",
         "format-linked": "{ifname} (No IP) ",
         "format-disconnected": "Disconnected ⚠",
         "format-alt": "{ifname}: {ipaddr}/{cidr}"
     },
-    
+
     "pulseaudio": {
         // "scroll-step": 1, // %, can be a float
         "format": "{volume}% {icon} {format_source}",
@@ -138,29 +106,12 @@
         },
         "on-click": "pavucontrol"
     },
-    
-    "custom/powermenu": {
-            "format": "",
-      	    //"on-click": "swaynag -t warning -m 'Power Menu Options' -b 'Logout' 'swaymsg exit' -b 'Suspend' 'systemctl suspend' -b 'Shutdown' 'systemctl shutdown' -b 'Reboot' 'systemctl reboot'"
-	    "on-click":"swaynag -t warning -m 'Power Menu Options' -b 'Shutdown'  'systemctl poweroff' -b 'Restart' 'systemctl reboot' -b 'Logout' 'swaymsg exit' -b 'Suspend' 'systemctl suspend' -b 'Hibernate' 'systemctl hibernate' --background=#005566 --button-background=#009999 --button-border=#002b33 --border-bottom=#002b33"
+
+    "custom/menu": {
+        "format": "▦",
+        "on-click": "$HOME/.config/rofi/launchers/type-3/./launcher.sh 2> /dev/null"	
     },
     
-    "custom/lock": {
-        "format": "",	
-        "on-click": "$HOME/.config/sway/lockman.sh 2> /dev/null"	
-    },
-
-    "custom/display": {
-        "format": "🖥️",
-	    "on-click":"swaynag -t warning -m 'Menu Display Setup' $(/home/nomad/bin/sway-display) -b 'wdisplays' 'wdisplays' --background=#005566 --button-background=#009999 --button-border=#002b33 --border-bottom=#002b33"    
-
-
-//	    "on-click":"swaynag -t warning -m 'Menu Display Setup' -b 'Shutdown'  'systemctl poweroff' -b 'Restart' 'systemctl reboot' -b 'Logout' 'swaymsg exit' -b 'Suspend' 'systemctl suspend' -b 'Hibernate' 'systemctl hibernate' --background=#005566 --button-background=#009999 --button-border=#002b33 --border-bottom=#002b33"
-// 	"on-click":"swaynag -t warning -m $(/home/nomad/bin/sway-display | head -n1)"
-	    
-    },
-
-
     "custom/media": {
         "format": "{icon} {}",
         "return-type": "json",
@@ -171,6 +122,127 @@
         },
         "escape": true,
         "exec": "$HOME/.config/waybar/mediaplayer.py 2> /dev/null" // Script in resources folder
-        // "exec": "$HOME/.config/waybar/mediaplayer.py --player spotify 2> /dev/null" // Filter player based on name
-    }
+    },
+
+    "custom/powermenu": {
+            "format": "",
+	    		"on-click":"swaynag -t warning -m 'Power Menu Options' -b 'Shutdown'  'systemctl poweroff' -b 'Restart' 'systemctl reboot' -b 'Logout' 'swaymsg exit' -b 'Suspend' 'swaylock -f -c 550000 -i /home/nomad/Pictures/bg-lock.jpg && systemctl suspend' "
+    },
+
+    "custom/lock": {
+        "format": "",	
+        "on-click": "$HOME/.config/sway/lockman.sh 2> /dev/null"	
+    },
+
+    "custom/updates": {
+    	"exec": "$HOME/bin/checkupdates", // <--- path to script
+    	"on-click": "footclient -N sudo $HOME/bin/upsnapz.sh; $HOME/bin/checkupdates", // refresh on click
+    	"interval": 900, // refresh every 15 minutes
+    	"return-type": "json",
+    	"format": "{text}{icon}",
+    	"format-icons": {
+    	    "has-updates": "", // icon when updates needed
+    	    "updated": "" // icon when all packages updated
+    	}
+    },
+
+      "custom/emacs": {
+		"format": "{icon}",
+  		"interval": 5,                 // every 10s
+    		"exec": "$HOME/bin/checkemacs", // <--- path to script
+		"on-click": "$HOME/bin/kill-launch-emacs", // refresh on click
+		"return-type": "json",
+    		"format-icons": {
+    	    			"running": "", 
+    	    			"not-running": "emacs 🗙" 
+    				}
+  	},	
+
+      "custom/ssh": {
+		"format": "{icon}",
+  		"interval": 10,                 // every 10s
+    		"exec": "$HOME/bin/checksshagent.sh", // <--- path to script
+		"return-type": "json",
+    		"format-icons": {
+    	    			"running": "", // icon when updates needed
+    	    			"not-running": "ssh-agent 🗙" // icon when all packages updated
+    				},
+  	},	
+
+      "custom/rot8": {
+		"format": " {icon} ",
+		"signal": 8,
+    		"on-click": "$HOME/bin/kill-launch-rot8", // refresh on click
+    		"exec": "$HOME/bin/checkrot8.sh", // <--- path to script
+		"exec-on-event": true,
+		"return-type": "json",
+    		"format-icons": {
+    	    			"running": "", // icon when updates needed
+    	    			"not-running": "" // icon when all packages updated
+    				},
+  	},	
+
+      "custom/scrub": {      		
+		"format": "{text}{icon}",
+		"interval": 1,
+    		"on-click": "$HOME/bin/checkscrub.sh", // refresh on click			
+    		"exec": "$HOME/bin/checkscrub.sh", // <--- path to script
+		"return-type": "json",
+    		"format-icons": {
+    	    			"in-progress": "",		
+    	    			"no-trouble": "", 
+    	    			"trouble": "🗙"
+    				},
+  	},
+	
+      "custom/zfs-error": {      		
+		"format": "{text}{icon}",
+		"interval": 900, // refresh every 15 minutes
+    		"on-click": "$HOME/bin/check-zfs-error", // refresh on click			
+    		"exec": "$HOME/bin/check-zfs-error", // <--- path to script
+		"return-type": "json",
+    		"format-icons": {
+    	    			"no-trouble": "", 
+    	    			"trouble": "⚠"
+    				},
+  	},
+
+	"custom/last-backup": {
+	    "interval": 900,
+	    "exec": "$HOME/bin/backup-warper.sh",
+	    "on-click": "$HOME/bin/backup-warper.sh", // refresh on click
+	    "return-type": "json",
+	
+	    "format": "{icon}",          // affichage par défaut
+	    "format-alt": "⚠ backup {icon}", // affichage si alt = trouble
+	
+	    "format-icons": {
+	        "no-trouble": "",   // fontawesome check
+	        "trouble": "🗙"      // cross
+	    }
+	},
+
+    "custom/display": {
+        // essayer de trouver moyen de ne l'afficher que si on a un ecran externe
+        "format": "🖥️",
+	    "on-click":"swaynag -t warning -m 'Menu Display Setup' $(/home/nomad/bin/sway-display) -b 'wdisplays' 'wdisplays' --background=#005566 --button-background=#009999 --button-border=#002b33 --border-bottom=#002b33"    
+    },
+
+    "custom/lock": {
+        "format": "",	
+        "on-click": "$HOME/.config/sway/lockman.sh 2> /dev/null"	
+    },
+
+    "custom/powermenu": {
+            "format": "",
+	    "on-click":"swaynag -t warning -m 'Power Menu Options' -b 'Shutdown'  'systemctl poweroff' -b 'Restart' 'systemctl reboot' -b 'Logout' 'swaymsg exit' -b 'Suspend' 'systemctl suspend' -b 'Hibernate' 'systemctl hibernate' --background=#005566 --button-background=#009999 --button-border=#002b33 --border-bottom=#002b33"
+    },
+    
+    "custom/newworkspace": {
+        "format": "",   // icône FontAwesome (plus)
+    	"tooltip": "Nouveau workspace",
+    	"on-click": "~/bin/new_workspace.sh"
+	}
+
+
 }

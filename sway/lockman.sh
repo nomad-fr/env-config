@@ -1,5 +1,8 @@
 #!/bin/bash
 # Times the screen off and puts it to background
+
+playerctl pause
+
 swayidle \
     timeout 10 'swaymsg "output * dpms off"' \
     resume 'swaymsg "output * dpms on"' &

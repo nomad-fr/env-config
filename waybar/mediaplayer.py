@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 
 # https://github.com/Alexays/Waybar/blob/master/resources/custom_modules/mediaplayer.py
 

@@ -6,8 +6,8 @@ PATH=$PATH:~/bin
 # kvm ipmi ovh et supermicro
 export _JAVA_AWT_WM_NONREPARENTING=1
 
-# necessaire pour ssh via foot
-if [ "$TERM" = "foot" ]
+# necessaire pour ssh via kitty 
+if [ "$TERM" = "xterm-kitty" ]
 then
 TERM=xterm-256color
 fi
@@ -137,3 +137,8 @@ unset __conda_setup
 # <<< conda initialize <<<
 
 
+. "$HOME/.cargo/env"
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion

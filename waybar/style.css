@@ -74,13 +74,19 @@ window#waybar.chromium {
 #battery,
 #custom-powermenu,
 #custom-lock,
+#custom-updates,
+#custom-emacs,
+#custom-scrub,
+#custom-zfs-error,
+#custom-snapbootfs,
+#custom-ssh,
 #cpu,
 #memory,
 #temperature,
-#backlight,
 #network,
 #pulseaudio,
 #custom-media,
+#custom-last-backup,
 #tray,
 #mode,
 #idle_inhibitor,
@@ -88,6 +94,7 @@ window#waybar.chromium {
     padding: 0 10px;
     margin: 6px 3px; 
     color: #333333;
+    background-color: #bbccdd;	
 }
 
 #window,
@@ -105,20 +112,16 @@ window#waybar.chromium {
     margin-right: 0;
 }
 
-#clock {
-    background-color: #bbccdd;
+
+#custom-scrub {
+    background-color: #f0932b;
 }
 
-#custom-powermenu{
-    background-color: #bbccdd;
-}
-
-#custom-lock{
-    background-color: #bbccdd;
+#custom-zfs-error {
+    background-color: #eb4d4b;
 }
 
 #battery {
-    background-color: #bbccdd;
     color: #333333;
 }
 
@@ -157,25 +160,15 @@ label:focus {
     background-color: #9b59b6;
 }
 
-#backlight {
-    background-color: #bbccdd;
-}
-
-#network {
-    background-color: #bbccdd;
-}
-
 #network.disconnected {
     background-color: #f53c3c;
 }
 
 #pulseaudio {
-    background-color: #bbccdd;
     color: #333333;
 }
 
 #pulseaudio.muted {
-    background-color: #bbccdd;
     color: #333333;
 }
 
