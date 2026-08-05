@@ -1,0 +1,125 @@
+//* ---- 💫 https://github.com/JaKooLit 💫 ---- *//
+/* Waybar Modules Extras */
+
+/* This is where you can add Extra Modules you wish. copy.sh will try to restore*/
+/* this file along with the unique configs and styles. */
+/* IMPORTANT, be mindful with , or ". else waybar will not start */
+
+{	
+    "custom/updates": {
+    	"exec": "$HOME/bin/checkupdates", // <--- path to script
+    	"on-click": "footclient -N sudo $HOME/bin/upsnapz.sh; $HOME/bin/checkupdates", // refresh on click
+    	"interval": 900, // refresh every 15 minutes
+    	"return-type": "json",
+    	"format": "{text}{icon}",
+    	"format-icons": {
+    	    "has-updates": "", // icon when updates needed
+    	    "updated": "" // icon when all packages updated
+    	}
+    },
+
+      "custom/emacs": {
+		"format": "{icon}",
+  		"interval": 5,                 // every 10s
+    		"exec": "$HOME/bin/checkemacs", // <--- path to script
+		"on-click": "$HOME/bin/kill-launch-emacs", // refresh on click
+		"return-type": "json",
+    		"format-icons": {
+    	    			"running": "", 
+    	    			"not-running": "emacs 🗙" 
+    				}
+  	},	
+
+      "custom/ssh": {
+		"format": "{icon}",
+  		"interval": 10,                 // every 10s
+    		"exec": "$HOME/bin/checksshagent.sh", // <--- path to script
+		"return-type": "json",
+    		"format-icons": {
+    	    			"running": "", // icon when updates needed
+    	    			"not-running": "ssh-agent 🗙" // icon when all packages updated
+    				},
+  	},	
+
+    	"custom/display": {
+           // essayer de trouver moyen de ne l'afficher que si on a un ecran externe
+           "format": "🖥️",
+	   "on-click":"swaynag -t warning -m 'Menu Display Setup' $(/home/nomad/bin/sway-display) -b 'wdisplays' 'wdisplays' --background=#005566 --button-background=#009999 --button-border=#002b33 --border-bottom=#002b33"    
+    },
+
+
+      "custom/rot8": {
+		"format": " {icon} ",
+		"signal": 8,
+    		"on-click": "$HOME/bin/kill-launch-rot8", // refresh on click
+    		"exec": "$HOME/bin/checkrot8.sh", // <--- path to script
+		"exec-on-event": true,
+		"return-type": "json",
+    		"format-icons": {
+    	    			"running": "", // icon when updates needed
+    	    			"not-running": "" // icon when all packages updated
+    				},
+  	},	
+
+      "custom/tablettemode": {
+		"format": " {icon} ",
+		"signal": 8,
+   		"exec": "$HOME/bin/check_watch_tablet.sh",
+   		"on-click": "$HOME/bin/toggle_watch_tablet",
+		"exec-on-event": true,
+		"return-type": "json",
+    		"format-icons": {
+    	    			"running": "",
+    	    			"not-running": "",
+    				},
+  	},	
+
+      "custom/scrub": {      		
+		"format": "{text}{icon}",
+		"interval": 1,
+    		"on-click": "$HOME/bin/checkscrub.sh", // refresh on click			
+    		"exec": "$HOME/bin/checkscrub.sh", // <--- path to script
+		"return-type": "json",
+    		"format-icons": {
+    	    			"in-progress": "",		
+    	    			"no-trouble": "", 
+    	    			"trouble": "🗙"
+    				},
+  	},
+	
+      "custom/zfs-error": {      		
+		"format": "{text}{icon}",
+		"interval": 900, // refresh every 15 minutes
+    		"on-click": "$HOME/bin/check-zfs-error", // refresh on click			
+    		"exec": "$HOME/bin/check-zfs-error", // <--- path to script
+		"return-type": "json",
+    		"format-icons": {
+    	    			"no-trouble": "", 
+    	    			"trouble": "⚠"
+    				},
+  	},
+
+	"custom/last-backup": {
+	    "interval": 900,
+	    "exec": "$HOME/bin/backup-warper.sh",
+	    "on-click": "$HOME/bin/backup-warper.sh", // refresh on click
+	    "return-type": "json",
+	
+	    "format": "{icon}",          // affichage par défaut
+	    "format-alt": "⚠ backup {icon}", // affichage si alt = trouble
+	
+	    "format-icons": {
+	        "no-trouble": "",   // fontawesome check
+	        "trouble": "🗙"      // cross
+	    }
+	},
+
+	"custom/layout": {
+		"format": "🔀 {}",
+		"exec": "$HOME/.config/hypr/scripts/GetLayout.sh",
+		"interval": 1,
+		"on-click": "$HOME/.config/hypr/scripts/ToggleLayout.sh",
+		"tooltip": true,
+		"tooltip-format": "Click to toggle layout"
+	}
+}

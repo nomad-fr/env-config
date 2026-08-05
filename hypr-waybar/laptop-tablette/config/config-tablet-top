@@ -1,0 +1,49 @@
+/* ---- 💫 https://github.com/JaKooLit 💫 ---- */
+
+// ### TABLET - Single Top Bar ### //
+{
+"include": [
+  "$HOME/.config/waybar/Modules",
+  "$HOME/.config/waybar/ModulesTablet",
+  "$HOME/.config/waybar/ModulesWorkspaces",
+  "$HOME/.config/waybar/ModulesCustom",
+  "$HOME/.config/waybar/ModulesGroups",
+  "$HOME/.config/waybar/UserModules",
+  ],
+"layer": "top",
+"exclusive": true,
+"passthrough": false,
+"position": "top",
+"height": 50,
+"spacing": 6,
+"fixed-center": true,
+"ipc": true,
+"margin-top": 3,
+"margin-left": 8,
+"margin-right": 8,
+
+"modules-left": [
+	],
+
+"modules-center": [
+	"clock",
+	"custom/separator#dot-line",
+	"custom/weather2",
+	],
+
+"modules-right": [
+	"custom/brightness-down",
+	"custom/brightness-value",
+	"custom/brightness-up",
+	"custom/separator#dot-line",
+	"custom/volume-down",
+	"custom/volume-value",
+	"custom/volume-up",
+	"custom/separator#dot-line",
+	"custom/nightlight",	
+	"custom/separator#dot-line",
+	"power-profiles-daemon",		
+	"battery",	
+	"group/status",
+	],
+}

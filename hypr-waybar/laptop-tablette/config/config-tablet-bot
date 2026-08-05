@@ -1,0 +1,37 @@
+/* ---- 💫 https://github.com/JaKooLit 💫 ---- */
+
+// ### TABLET - Bottom ### //
+{
+	"include": [
+	  "$HOME/.config/waybar/Modules",
+	  "$HOME/.config/waybar/ModulesWorkspaces",
+	  "$HOME/.config/waybar/ModulesCustom",
+	  "$HOME/.config/waybar/ModulesGroups",
+	  "$HOME/.config/waybar/UserModules",
+	  ],
+	"layer": "top",
+	"exclusive": true,
+	"passthrough": false,
+	"position": "bottom",
+	"height": 50,
+	"spacing": 6,
+	"fixed-center": true,
+	"ipc": true,
+	"margin-bottom": 3,
+	"margin-left": 8,
+	"margin-right": 8,
+	
+	"modules-left": [],
+	
+	"modules-center": [
+		"hyprland/workspaces#rw",
+		],
+	
+	"modules-right": [
+		"custom/separator#blank",
+		"custom/file_manager",
+		"custom/separator#blank_2",
+		"custom/browser",
+		"custom/separator#blank",
+		],
+	}

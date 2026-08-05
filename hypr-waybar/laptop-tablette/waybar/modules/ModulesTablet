@@ -1,0 +1,52 @@
+{
+"custom/brightness-down": {
+	"format": "󰃟",
+	"on-click": "brightnessctl set 10%-",
+	"tooltip": true,
+	"tooltip-format": "Brightness -"
+},
+
+"custom/brightness-value": {
+	"format": "{}%",
+	"exec": "echo \"scale=0; $(brightnessctl g) * 100 / $(brightnessctl m)\" | bc",
+	"interval": 1,
+	"tooltip": false
+},
+
+"custom/brightness-up": {
+	"format": "󰃠",
+	"on-click": "brightnessctl set 10%+",
+	"tooltip": true,
+	"tooltip-format": "Brightness +"
+},
+
+"custom/volume-down": {
+	"format": "󰖀",
+	"on-click": "pactl set-sink-volume @DEFAULT_SINK@ -10%",
+	"tooltip": true,
+	"tooltip-format": "Volume -"
+},
+
+"custom/volume-value": {
+	"format": "{}%",
+	"exec": "pactl get-sink-volume @DEFAULT_SINK@ | awk '{print $5}'",
+	"interval": 1,
+	"tooltip": false
+},
+
+"custom/volume-up": {
+	"format": "󰕾",
+	"on-click": "pactl set-sink-volume @DEFAULT_SINK@ +10%",
+	"tooltip": true,
+	"tooltip-format": "Volume +"
+}
+}
+
+"custom/hyprsunset": {
+    "format": "{}",
+    "exec": "~/.config/hypr/scripts/Hyprsunset.sh status",
+    "exec-on-event": false,
+    "interval": 2,
+    "on-click": "~/.config/hypr/scripts/Hyprsunset.sh toggle",
+    "tooltip": "Click to toggle Hyprsunset"
+}
