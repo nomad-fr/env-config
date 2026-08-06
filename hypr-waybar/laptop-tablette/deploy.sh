@@ -1,8 +1,23 @@
 #!/bin/bash
 
-# Deployment script for Hyprland + Waybar laptop/tablette configuration
-# Creates symlinks to repo files instead of copying
-# Usage: ./deploy.sh [USER_HOME]
+# ============================================================
+# Hyprland + Waybar Deployment Script with Symlinks
+# ============================================================
+# Creates symlinks to repo files AND dependencies from base repo
+# 
+# CONFIGURATION - Set these paths before running:
+# ============================================================
+
+# Path to env-config/hypr-waybar/laptop-tablette repo
+REPO_PATH="${REPO_PATH:-.}"
+
+# Path to user home directory
+USER_HOME="${USER_HOME:-$HOME}"
+
+# Path to Debian-Hyprland base repository
+DEBIAN_HYPRLAND="${DEBIAN_HYPRLAND}"
+
+# ============================================================
 
 set -e
 
@@ -32,6 +47,10 @@ print_error() {
     echo -e "${RED}✗ $1${NC}"
 }
 
+print_info() {
+    echo -e "${BLUE}ℹ $1${NC}"
+}
+
 backup_file() {
     local file=$1
     if [ -e "$file" ] && [ ! -L "$file" ]; then
@@ -44,113 +63,190 @@ backup_file() {
 create_symlink() {
     local source=$1
     local target=$2
+    local optional=${3:-false}
     
     if [ ! -e "$source" ]; then
-        print_error "Source not found: $source"
-        return 1
+        if [ "$optional" = "true" ]; then
+            print_warning "Optional source not found: $source"
+            return 0
+        else
+            print_error "Source not found: $source"
+            return 1
+        fi
     fi
     
-    # Remove existing file/link if not a symlink
     if [ -e "$target" ] && [ ! -L "$target" ]; then
         backup_file "$target"
     elif [ -L "$target" ]; then
         rm -f "$target"
     fi
     
-    # Create symlink
     ln -sf "$source" "$target"
-    print_success "Linked: $(basename $target) → $source"
+    print_success "Linked: $(basename $target)"
 }
 
-# Get user home
-if [ -z "$1" ]; then
-    USER_HOME="$HOME"
-    USERNAME="$USER"
-else
-    USER_HOME="$1"
-    USERNAME=$(basename "$USER_HOME")
+# ============================================================
+# VALIDATE PATHS
+# ============================================================
+print_header "Hyprland + Waybar Deployment"
+
+# Resolve absolute paths
+REPO_PATH="$( cd "$REPO_PATH" && pwd )"
+USER_HOME="$( cd "$USER_HOME" && pwd )"
+
+if [ -z "$DEBIAN_HYPRLAND" ]; then
+    print_error "DEBIAN_HYPRLAND path not set!"
+    echo ""
+    echo "Set it before running:"
+    echo "  export DEBIAN_HYPRLAND=/path/to/Debian-Hyprland"
+    echo "  $0"
+    echo ""
+    echo "Or pass as environment variable:"
+    echo "  DEBIAN_HYPRLAND=/path/to/Debian-Hyprland $0"
+    exit 1
 fi
 
-print_header "Hyprland + Waybar Deployment Script (Symlinks)"
-echo "Target user: ${YELLOW}$USERNAME${NC}"
-echo "Home: ${YELLOW}$USER_HOME${NC}"
+DEBIAN_HYPRLAND="$( cd "$DEBIAN_HYPRLAND" && pwd )"
+
+USERNAME=$(basename "$USER_HOME")
+
+echo ""
+echo -e "${YELLOW}Configuration:${NC}"
+echo "  REPO_PATH:        $REPO_PATH"
+echo "  USER_HOME:        $USER_HOME ($USERNAME)"
+echo "  DEBIAN_HYPRLAND:  $DEBIAN_HYPRLAND"
 echo ""
 
-# Confirm
-read -p "Continue deployment? (y/n) " -n 1 -r
+# Verify repo
+if [ ! -d "$REPO_PATH/waybar" ] || [ ! -d "$REPO_PATH/bin" ]; then
+    print_error "Invalid repo structure at: $REPO_PATH"
+    exit 1
+fi
+print_success "Repo structure verified"
+
+# Verify user home
+if [ ! -d "$USER_HOME" ]; then
+    print_error "User home not found: $USER_HOME"
+    exit 1
+fi
+
+# Verify Debian-Hyprland
+if [ ! -d "$DEBIAN_HYPRLAND" ]; then
+    print_error "Debian-Hyprland not found: $DEBIAN_HYPRLAND"
+    exit 1
+fi
+
+if [ ! -d "$DEBIAN_HYPRLAND/assets" ]; then
+    print_warning "Debian-Hyprland assets not found - some configs will be skipped"
+fi
+
+print_success "All paths verified"
+echo ""
+
+# Confirmation
+read -p "Deploy to $USERNAME? (y/n) " -n 1 -r
 echo
 if [[ ! $REPLY =~ ^[Yy]$ ]]; then
     print_error "Deployment cancelled"
     exit 1
 fi
 
-# Get script directory (absolute path)
-SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+# ============================================================
+# DEPLOYMENT
+# ============================================================
 
-print_header "Step 1: Verify paths"
-echo "Repo: ${YELLOW}$SCRIPT_DIR${NC}"
-if [ ! -d "$SCRIPT_DIR/waybar" ] || [ ! -d "$SCRIPT_DIR/bin" ]; then
-    print_error "Invalid repo structure!"
-    exit 1
-fi
-print_success "Repo structure verified"
-
-print_header "Step 2: Create .config directories"
+print_header "Step 1: Create directories"
 mkdir -p "$USER_HOME/.config/waybar/style"
+mkdir -p "$USER_HOME/.config/gtk-3.0"
+mkdir -p "$USER_HOME/.config/xfce4"
 mkdir -p "$USER_HOME/bin"
 print_success "Directories created"
 
-print_header "Step 3: Create symlinks for Waybar configs"
-create_symlink "$SCRIPT_DIR/config/config" "$USER_HOME/.config/waybar/config"
-create_symlink "$SCRIPT_DIR/config/config-tablet" "$USER_HOME/.config/waybar/config-tablet"
-create_symlink "$SCRIPT_DIR/config/config-tablet-top" "$USER_HOME/.config/waybar/config-tablet-top"
-create_symlink "$SCRIPT_DIR/config/config-tablet-bot" "$USER_HOME/.config/waybar/config-tablet-bot"
+print_header "Step 2: Link Debian-Hyprland dependencies"
 
-print_header "Step 4: Create symlinks for Waybar modules"
-create_symlink "$SCRIPT_DIR/waybar/modules/Modules" "$USER_HOME/.config/waybar/Modules"
-create_symlink "$SCRIPT_DIR/waybar/modules/ModulesTablet" "$USER_HOME/.config/waybar/ModulesTablet"
-create_symlink "$SCRIPT_DIR/waybar/modules/ModulesWorkspaces" "$USER_HOME/.config/waybar/ModulesWorkspaces"
-create_symlink "$SCRIPT_DIR/waybar/modules/ModulesCustom" "$USER_HOME/.config/waybar/ModulesCustom"
-create_symlink "$SCRIPT_DIR/waybar/modules/ModulesGroups" "$USER_HOME/.config/waybar/ModulesGroups"
-if [ -f "$SCRIPT_DIR/waybar/modules/UserModules" ]; then
-    create_symlink "$SCRIPT_DIR/waybar/modules/UserModules" "$USER_HOME/.config/waybar/UserModules"
+if [ -d "$DEBIAN_HYPRLAND/assets/gtk-3.0" ]; then
+    print_info "GTK-3.0 theme:"
+    for file in "$DEBIAN_HYPRLAND/assets/gtk-3.0"/*; do
+        filename=$(basename "$file")
+        create_symlink "$file" "$USER_HOME/.config/gtk-3.0/$filename" "true"
+    done
 fi
 
-print_header "Step 5: Create symlinks for Waybar styles"
-create_symlink "$SCRIPT_DIR/waybar/style/tablet.css" "$USER_HOME/.config/waybar/style/tablet.css"
-# Symlink all available CSS files
-for css in "$SCRIPT_DIR/waybar/style/"*.css; do
+if [ -d "$DEBIAN_HYPRLAND/assets/xfce4" ]; then
+    print_info "Xfce4 configs:"
+    for dir in "$DEBIAN_HYPRLAND/assets/xfce4"/*; do
+        if [ -d "$dir" ]; then
+            dirname=$(basename "$dir")
+            mkdir -p "$USER_HOME/.config/xfce4/$dirname"
+            for file in "$dir"/*; do
+                filename=$(basename "$file")
+                create_symlink "$file" "$USER_HOME/.config/xfce4/$dirname/$filename" "true"
+            done
+        fi
+    done
+fi
+
+if [ -d "$DEBIAN_HYPRLAND/assets/Thunar" ]; then
+    print_info "Thunar:"
+    mkdir -p "$USER_HOME/.config/Thunar"
+    for file in "$DEBIAN_HYPRLAND/assets/Thunar"/*; do
+        filename=$(basename "$file")
+        create_symlink "$file" "$USER_HOME/.config/Thunar/$filename" "true"
+    done
+fi
+
+if [ -f "$DEBIAN_HYPRLAND/assets/fastfetch/config.jsonc" ]; then
+    print_info "Fastfetch:"
+    mkdir -p "$USER_HOME/.config/fastfetch"
+    create_symlink "$DEBIAN_HYPRLAND/assets/fastfetch/config.jsonc" "$USER_HOME/.config/fastfetch/config.jsonc" "true"
+fi
+
+print_header "Step 3: Link laptop-tablette configs"
+create_symlink "$REPO_PATH/config/config" "$USER_HOME/.config/waybar/config"
+create_symlink "$REPO_PATH/config/config-tablet" "$USER_HOME/.config/waybar/config-tablet"
+create_symlink "$REPO_PATH/config/config-tablet-top" "$USER_HOME/.config/waybar/config-tablet-top"
+create_symlink "$REPO_PATH/config/config-tablet-bot" "$USER_HOME/.config/waybar/config-tablet-bot"
+
+print_header "Step 4: Link waybar modules"
+create_symlink "$REPO_PATH/waybar/modules/Modules" "$USER_HOME/.config/waybar/Modules"
+create_symlink "$REPO_PATH/waybar/modules/ModulesTablet" "$USER_HOME/.config/waybar/ModulesTablet"
+create_symlink "$REPO_PATH/waybar/modules/ModulesWorkspaces" "$USER_HOME/.config/waybar/ModulesWorkspaces"
+create_symlink "$REPO_PATH/waybar/modules/ModulesCustom" "$USER_HOME/.config/waybar/ModulesCustom"
+create_symlink "$REPO_PATH/waybar/modules/ModulesGroups" "$USER_HOME/.config/waybar/ModulesGroups"
+if [ -f "$REPO_PATH/waybar/modules/UserModules" ]; then
+    create_symlink "$REPO_PATH/waybar/modules/UserModules" "$USER_HOME/.config/waybar/UserModules"
+fi
+
+print_header "Step 5: Link waybar styles"
+create_symlink "$REPO_PATH/waybar/style/tablet.css" "$USER_HOME/.config/waybar/style/tablet.css"
+
+for css in "$REPO_PATH/waybar/style/"*.css; do
     if [ -f "$css" ]; then
         filename=$(basename "$css")
-        create_symlink "$css" "$USER_HOME/.config/waybar/style/$filename"
+        create_symlink "$css" "$USER_HOME/.config/waybar/style/$filename" "true"
     fi
 done
 
-print_header "Step 6: Create symlinks for scripts"
-create_symlink "$SCRIPT_DIR/bin/tablet_util.sh" "$USER_HOME/bin/tablet_util.sh"
-chmod +x "$SCRIPT_DIR/bin/tablet_util.sh"
+print_header "Step 6: Link scripts"
+create_symlink "$REPO_PATH/bin/tablet_util.sh" "$USER_HOME/bin/tablet_util.sh"
+chmod +x "$REPO_PATH/bin/tablet_util.sh"
 
-print_header "Step 7: Create symlink for watch_tablet config"
-create_symlink "$SCRIPT_DIR/config/watch_tablet.yml" "$USER_HOME/.config/watch_tablet.yml"
+print_header "Step 7: Link configs"
+create_symlink "$REPO_PATH/config/watch_tablet.yml" "$USER_HOME/.config/watch_tablet.yml"
 
-print_header "Step 8: Create symlink for Hyprland wallust (if exists)"
-if [ -f "$SCRIPT_DIR/hypr/wallust/wallust-hyprland.conf" ]; then
+if [ -f "$REPO_PATH/hypr/wallust/wallust-hyprland.conf" ]; then
     mkdir -p "$USER_HOME/.config/hypr/wallust"
-    backup_file "$USER_HOME/.config/hypr/wallust/wallust-hyprland.conf"
-    create_symlink "$SCRIPT_DIR/hypr/wallust/wallust-hyprland.conf" "$USER_HOME/.config/hypr/wallust/wallust-hyprland.conf"
+    create_symlink "$REPO_PATH/hypr/wallust/wallust-hyprland.conf" "$USER_HOME/.config/hypr/wallust/wallust-hyprland.conf"
 fi
 
+# ============================================================
+# COMPLETE
+# ============================================================
 print_header "✓ Deployment Complete!"
 echo ""
-echo "All files are now linked to the repo:"
-echo "  ${YELLOW}$SCRIPT_DIR${NC}"
+echo -e "${GREEN}Files linked to:${NC}"
+echo "  Repo:              $REPO_PATH"
+echo "  Dependencies:      $DEBIAN_HYPRLAND/assets"
 echo ""
-echo "Changes to the repo will be reflected immediately!"
-echo ""
-echo "Next steps:"
-echo "1. Sync Debian-Hyprland base to ~/.config/hypr/"
-echo "2. Copy missing base files if needed"
-echo "3. Restart Hyprland or reload configuration"
-echo "4. Start watch_tablet daemon:"
-echo "   ${YELLOW}ruby /home/nomad/bin/watch_tablet${NC}"
+echo "Single source of truth - all changes sync automatically!"
 echo ""
