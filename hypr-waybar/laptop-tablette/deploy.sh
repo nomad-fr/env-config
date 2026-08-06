@@ -5,18 +5,31 @@
 # ============================================================
 # Creates symlinks to repo files AND dependencies from base repo
 # 
-# CONFIGURATION - Set these paths before running:
-# ============================================================
-
-# Path to env-config/hypr-waybar/laptop-tablette repo
-REPO_PATH="${REPO_PATH:-.}"
-
-# Path to user home directory
-USER_HOME="${USER_HOME:-$HOME}"
-
-# Path to Debian-Hyprland base repository
-DEBIAN_HYPRLAND="${DEBIAN_HYPRLAND}"
-
+# USAGE:
+#   ./deploy.sh [OPTIONS]
+#
+# OPTIONS:
+#   --repo-path PATH              Path to env-config/hypr-waybar/laptop-tablette
+#   --user-home PATH              Path to target user home directory
+#   --debian-hyprland PATH        Path to Debian-Hyprland repository
+#   -h, --help                    Show this help message
+#
+# ENVIRONMENT VARIABLES (used as fallback if options not provided):
+#   REPO_PATH                     (default: current directory)
+#   USER_HOME                     (default: $HOME)
+#   DEBIAN_HYPRLAND               (no default - must be set)
+#
+# EXAMPLES:
+#   ./deploy.sh --help
+#
+#   ./deploy.sh \
+#     --repo-path /path/to/env-config/hypr-waybar/laptop-tablette \
+#     --user-home /home/username \
+#     --debian-hyprland /path/to/Debian-Hyprland
+#
+#   export DEBIAN_HYPRLAND=/path/to/Debian-Hyprland
+#   ./deploy.sh --repo-path /path/to/env-config/hypr-waybar/laptop-tablette
+#
 # ============================================================
 
 set -e
@@ -28,27 +41,90 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
+# Default values
+REPO_PATH="${REPO_PATH:-.}"
+USER_HOME="${USER_HOME:-$HOME}"
+DEBIAN_HYPRLAND="${DEBIAN_HYPRLAND}"
+
 # Functions
 print_header() {
-    echo -e "${BLUE}====================================${NC}"
-    echo -e "${BLUE}$1${NC}"
-    echo -e "${BLUE}====================================${NC}"
+    printf "${BLUE}====================================%s${NC}\n" ""
+    printf "${BLUE}%s${NC}\n" "$1"
+    printf "${BLUE}====================================%s${NC}\n" ""
 }
 
 print_success() {
-    echo -e "${GREEN}✓ $1${NC}"
+    printf "${GREEN}✓ %s${NC}\n" "$1"
 }
 
 print_warning() {
-    echo -e "${YELLOW}⚠ $1${NC}"
+    printf "${YELLOW}⚠ %s${NC}\n" "$1"
 }
 
 print_error() {
-    echo -e "${RED}✗ $1${NC}"
+    printf "${RED}✗ %s${NC}\n" "$1"
 }
 
 print_info() {
-    echo -e "${BLUE}ℹ $1${NC}"
+    printf "${BLUE}ℹ %s${NC}\n" "$1"
+}
+
+show_help() {
+    cat << 'HELP'
+
+Hyprland + Waybar Deployment Script
+====================================
+
+USAGE:
+  ./deploy.sh [OPTIONS]
+
+OPTIONS:
+  --repo-path PATH              Path to env-config/hypr-waybar/laptop-tablette
+  --user-home PATH              Path to target user home directory  
+  --debian-hyprland PATH        Path to Debian-Hyprland repository
+  -h, --help                    Show this help message
+
+ENVIRONMENT VARIABLES (fallback if options not provided):
+  REPO_PATH                     (default: current directory)
+  USER_HOME                     (default: $HOME)
+  DEBIAN_HYPRLAND               (no default - must be set via option or env var)
+
+EXAMPLES:
+
+  1. Show this help:
+     ./deploy.sh --help
+
+  2. Full command with all options:
+     ./deploy.sh \
+       --repo-path /path/to/env-config/hypr-waybar/laptop-tablette \
+       --user-home /home/username \
+       --debian-hyprland /path/to/Debian-Hyprland
+
+  3. Using environment variables + override repo path:
+     export DEBIAN_HYPRLAND=/path/to/Debian-Hyprland
+     export USER_HOME=/home/username
+     ./deploy.sh --repo-path /path/to/env-config/hypr-waybar/laptop-tablette
+
+  4. Using only environment variables:
+     export REPO_PATH=/path/to/env-config/hypr-waybar/laptop-tablette
+     export USER_HOME=/home/username
+     export DEBIAN_HYPRLAND=/path/to/Debian-Hyprland
+     ./deploy.sh
+
+WHAT THIS SCRIPT DOES:
+  - Links waybar configs and modules from the repository
+  - Links tablet-specific styles and scripts
+  - Links Debian-Hyprland base dependencies (gtk, xfce4, etc.)
+  - Creates backups of existing configs before overwriting
+  - Uses symlinks (not copies) so changes in repos are auto-synced
+
+PREREQUISITES:
+  - Debian-Hyprland repository cloned locally
+  - env-config/hypr-waybar/laptop-tablette repository cloned
+  - Target user home directory exists
+
+HELP
+    exit 0
 }
 
 backup_file() {
@@ -86,49 +162,84 @@ create_symlink() {
 }
 
 # ============================================================
+# PARSE COMMAND LINE OPTIONS
+# ============================================================
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        -h|--help)
+            show_help
+            ;;
+        --repo-path)
+            REPO_PATH="$2"
+            shift 2
+            ;;
+        --user-home)
+            USER_HOME="$2"
+            shift 2
+            ;;
+        --debian-hyprland)
+            DEBIAN_HYPRLAND="$2"
+            shift 2
+            ;;
+        *)
+            print_error "Unknown option: $1"
+            printf "Use --help for usage information\n"
+            exit 1
+            ;;
+    esac
+done
+
+# ============================================================
 # VALIDATE PATHS
 # ============================================================
 print_header "Hyprland + Waybar Deployment"
 
 # Resolve absolute paths
-REPO_PATH="$( cd "$REPO_PATH" && pwd )"
-USER_HOME="$( cd "$USER_HOME" && pwd )"
+REPO_PATH="$( cd "$REPO_PATH" 2>/dev/null && pwd )" || {
+    print_error "REPO_PATH does not exist: $REPO_PATH"
+    exit 1
+}
+
+USER_HOME="$( cd "$USER_HOME" 2>/dev/null && pwd )" || {
+    print_error "USER_HOME does not exist: $USER_HOME"
+    exit 1
+}
 
 if [ -z "$DEBIAN_HYPRLAND" ]; then
     print_error "DEBIAN_HYPRLAND path not set!"
-    echo ""
-    echo "Set it before running:"
-    echo "  export DEBIAN_HYPRLAND=/path/to/Debian-Hyprland"
-    echo "  $0"
-    echo ""
-    echo "Or pass as environment variable:"
-    echo "  DEBIAN_HYPRLAND=/path/to/Debian-Hyprland $0"
+    printf "\n"
+    printf "Provide it via option or environment variable:\n"
+    printf "  ./deploy.sh --debian-hyprland /path/to/Debian-Hyprland\n"
+    printf "  OR\n"
+    printf "  export DEBIAN_HYPRLAND=/path/to/Debian-Hyprland\n"
+    printf "  ./deploy.sh\n"
+    printf "\n"
+    printf "Use --help for more information\n"
     exit 1
 fi
 
-DEBIAN_HYPRLAND="$( cd "$DEBIAN_HYPRLAND" && pwd )"
+DEBIAN_HYPRLAND="$( cd "$DEBIAN_HYPRLAND" 2>/dev/null && pwd )" || {
+    print_error "DEBIAN_HYPRLAND does not exist: $DEBIAN_HYPRLAND"
+    exit 1
+}
 
 USERNAME=$(basename "$USER_HOME")
 
-echo ""
-echo -e "${YELLOW}Configuration:${NC}"
-echo "  REPO_PATH:        $REPO_PATH"
-echo "  USER_HOME:        $USER_HOME ($USERNAME)"
-echo "  DEBIAN_HYPRLAND:  $DEBIAN_HYPRLAND"
-echo ""
+printf "\n"
+printf "${YELLOW}Configuration:${NC}\n"
+printf "  REPO_PATH:        %s\n" "$REPO_PATH"
+printf "  USER_HOME:        %s (%s)\n" "$USER_HOME" "$USERNAME"
+printf "  DEBIAN_HYPRLAND:  %s\n" "$DEBIAN_HYPRLAND"
+printf "\n"
 
 # Verify repo
 if [ ! -d "$REPO_PATH/waybar" ] || [ ! -d "$REPO_PATH/bin" ]; then
     print_error "Invalid repo structure at: $REPO_PATH"
+    printf "Expected: waybar/ and bin/ subdirectories\n"
     exit 1
 fi
 print_success "Repo structure verified"
-
-# Verify user home
-if [ ! -d "$USER_HOME" ]; then
-    print_error "User home not found: $USER_HOME"
-    exit 1
-fi
 
 # Verify Debian-Hyprland
 if [ ! -d "$DEBIAN_HYPRLAND" ]; then
@@ -141,11 +252,11 @@ if [ ! -d "$DEBIAN_HYPRLAND/assets" ]; then
 fi
 
 print_success "All paths verified"
-echo ""
+printf "\n"
 
 # Confirmation
 read -p "Deploy to $USERNAME? (y/n) " -n 1 -r
-echo
+printf "\n"
 if [[ ! $REPLY =~ ^[Yy]$ ]]; then
     print_error "Deployment cancelled"
     exit 1
@@ -243,10 +354,10 @@ fi
 # COMPLETE
 # ============================================================
 print_header "✓ Deployment Complete!"
-echo ""
-echo -e "${GREEN}Files linked to:${NC}"
-echo "  Repo:              $REPO_PATH"
-echo "  Dependencies:      $DEBIAN_HYPRLAND/assets"
-echo ""
-echo "Single source of truth - all changes sync automatically!"
-echo ""
+printf "\n"
+printf "${GREEN}Files linked to:${NC}\n"
+printf "  Repo:              %s\n" "$REPO_PATH"
+printf "  Dependencies:      %s/assets\n" "$DEBIAN_HYPRLAND"
+printf "\n"
+printf "Single source of truth - all changes sync automatically!\n"
+printf "\n"
