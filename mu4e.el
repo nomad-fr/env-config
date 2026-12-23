@@ -168,10 +168,10 @@
                    (smtpmail-smtp-user . "nomad@neuronfarm.net")
                    (starttls-gnutls-program "gnutls-cli")
                    (smtpmail-use-gnutls t)
-                   (mu4e-inbox-folder . "neuronfarm/Inbox")
-                   (mu4e-drafts-folder . "neuronfarm/Drafts")
-                   (mu4e-sent-folder . "neuronfarm/Inbox")
-                   (mu4e-trash-folder . "neuronfarm/Trash"))
+                   (mu4e-inbox-folder . "/neuronfarm/Inbox")
+                   (mu4e-drafts-folder . "/neuronfarm/Drafts")
+                   (mu4e-sent-folder . "/neuronfarm/Inbox")
+                   (mu4e-trash-folder . "/neuronfarm/Trash"))
 	   )
 
   
